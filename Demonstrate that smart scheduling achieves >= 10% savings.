@@ -1,0 +1,71 @@
+%% MATLAB Simulation: Energy Savings Proof (Tasarruf Kaniti)
+% Goal: Demonstrate that smart scheduling achieves >= 10% savings.
+
+clear; close all; clc;
+
+% --- 1. Define Requirements and Tariffs ---
+Savings_Required = 0.10; % Target saving: 10% (0.10)
+Appliance_Power = 1500;  % Appliance power in Watts (1.5 kW)
+Cycle_Duration = 4;      % Total running hours (e.g., a washing cycle)
+
+% Define Tariff Costs (Normalized unit cost per kWh)
+Tariff_Cheap = 0.40;     % Zone I (Night)
+Tariff_Normal = 0.80;    % Zone II (Day)
+Tariff_Peak = 1.20;      % Zone III (Peak/Expensive)
+
+disp('Starting Energy Savings Simulation...');
+disp(['Required Energy Saving: >= ', num2str(Savings_Required*100), '%']);
+disp(' ');
+
+% --- 2. Scenario A: Baseline (No Smart Management) ---
+% The user runs the appliance entirely during the expensive PEAK period (Zone III).
+Hours_Peak_A = Cycle_Duration;
+Hours_Cheap_A = 0;
+
+Cost_A = (Appliance_Power / 1000) * (Hours_Peak_A * Tariff_Peak + Hours_Cheap_A * Tariff_Cheap);
+
+disp('--- SCENARIO A: Baseline (No Management) ---');
+disp(['Total Cost (A): ', num2str(Cost_A, '%.2f'), ' Cost Units. (4 hours @ Peak)']);
+
+% --- 3. Scenario B: Smart Management (Savings Strategy) ---
+% The smart plug schedules the 4-hour cycle to run mainly during the CHEAP period (Zone I).
+% We assume 1 hour of setup/pre-wash runs during the Peak, and 3 hours run during Cheap.
+Hours_Peak_B = 1; % 1 hour during the Peak period (1.20 unit cost)
+Hours_Cheap_B = 3; % 3 hours during the Cheap period (0.40 unit cost)
+
+Cost_B = (Appliance_Power / 1000) * (Hours_Peak_B * Tariff_Peak + Hours_Cheap_B * Tariff_Cheap);
+
+disp('--- SCENARIO B: Smart Management ---');
+disp(['Total Cost (B): ', num2str(Cost_B, '%.2f'), ' Cost Units. (1 hour @ Peak, 3 hours @ Cheap)']);
+
+% --- 4. Calculate Savings and Check Requirement ---
+Absolute_Savings = Cost_A - Cost_B;
+Percentage_Savings = Absolute_Savings / Cost_A;
+
+disp(' ');
+disp('--- SAVINGS ANALYSIS ---');
+disp(['Absolute Savings: ', num2str(Absolute_Savings, '%.2f'), ' Cost Units']);
+disp(['Percentage Savings: ', num2str(Percentage_Savings*100, '%.2f'), '%']);
+
+% Check against the requirement
+if Percentage_Savings >= Savings_Required
+    disp('✅ SUCCESS: The 10% energy savings requirement IS MET.');
+else
+    disp('❌ FAILURE: The 10% energy savings requirement IS NOT MET.');
+end
+
+% --- 5. Visualization (Optional but recommended for the report) ---
+figure('Name', 'Energy Cost Comparison and Savings');
+
+Costs = [Cost_A, Cost_B];
+BarLabels = {'Baseline (A)', 'Smart Control (B)'};
+
+bar(Costs, 'FaceColor', [0.1 0.5 0.7]);
+title('Energy Cost Comparison');
+ylabel('Total Cost (Units)');
+xticklabels(BarLabels);
+grid on;
+
+% Add saving percentage to the plot for clarity
+text(1.5, Costs(2) + 0.5, [num2str(Percentage_Savings*100, '%.1f'), '% SAVINGS'], ...
+    'HorizontalAlignment', 'center', 'FontSize', 12, 'Color', 'red', 'FontWeight', 'bold');
